@@ -1,5 +1,6 @@
 import express from "express";
 import usersRouter from "./routers/usersRouter.js";
+import { errorHandler, notFoundHandler } from "./middlewares/errorHandlers.js";
 
 const app = express();
 const PORT = 3000;
@@ -19,6 +20,11 @@ const confirmServerRunning = (req, res) => {
 
 app.get("/", confirmServerRunning);
 app.use("/users", usersRouter);
+
+// --- Error handling, always last ---
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server started on http://localhost:${PORT}`);
