@@ -15,8 +15,25 @@ if (!supabaseUrl || !supabaseServiceRoleKey) {
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
+const serverSideOnly = {
   auth: {
     persistSession: false,
+    autoRefreshToken: false,
   },
-});
+};
+
+// Data client: must never sign anyone in. A client holding a session sends
+// that user's JWT instead of the service_role key, and RLS then applies
+export const supabase = createClient(
+  supabaseUrl,
+  supabaseServiceRoleKey,
+  serverSideOnly,
+);
+
+// Separate instance for sign-up and sign-in, so their session cannot leak
+// into the data client above
+export const supabaseAuth = createClient(
+  supabaseUrl,
+  supabaseServiceRoleKey,
+  serverSideOnly,
+);
